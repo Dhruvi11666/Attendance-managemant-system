@@ -1,0 +1,49 @@
+@model IEnumerable<AttendanceSystem.Models.LeaveRequest>
+@{
+    ViewData["Title"] = "Leave Requests";
+}
+<h2 class="mb-4">Leave Requests</h2>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td>@l.Employee?.FullName</td>
+                        <td>@l.LeaveType</td>
+                        <td>@l.StartDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@l.EndDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@(l.Reason ?? "-")</td>
+                        <td><span class="badge bg-@(l.Status == "Approved" ? "success" : l.Status == "Rejected" ? "danger" : "warning")">@l.Status</span></td>
+                        <td>
+                            @if (l.Status == "Pending")
+                            {
+                                <form asp-action="Approve" asp-route-id="@l.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form asp-action="Reject" asp-route-id="@l.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="text" name="remarks" placeholder="Remarks" class="form-control form-control-sm d-inline-block" style="width:120px" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

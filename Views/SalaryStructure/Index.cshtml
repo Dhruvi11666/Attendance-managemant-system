@@ -1,0 +1,33 @@
+@model IEnumerable<AttendanceSystem.Models.Employee>
+@{
+    ViewData["Title"] = "Salary Structure";
+}
+<h2 class="mb-4">Salary Structure</h2>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Monthly Salary</th>
+                    <th>Working Days/Month</th>
+                    <th>Hourly Rate (Overtime)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    var s = e.SalaryStructures?.OrderByDescending(x => x.EffectiveFrom).FirstOrDefault(x => x.EffectiveTo == null || x.EffectiveTo >= DateTime.Today);
+                    <tr>
+                        <td>@e.FullName</td>
+                        <td>@(s != null ? s.MonthlySalary.ToString("N2") : "-")</td>
+                        <td>@(s?.WorkingDaysPerMonth ?? 0)</td>
+                        <td>@(s != null ? s.HourlyRate.ToString("N2") : "-")</td>
+                        <td><a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-primary">Edit</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

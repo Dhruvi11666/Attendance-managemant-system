@@ -1,0 +1,37 @@
+@model IEnumerable<AttendanceSystem.Models.Attendance>
+@{
+    ViewData["Title"] = "All Attendance";
+    var date = (DateTime)ViewBag.Date;
+}
+<h2 class="mb-4">Attendance — @date.ToString("dd MMM yyyy")</h2>
+<div class="mb-3">
+    <form method="get" class="d-inline-flex gap-2">
+        <input type="date" name="date" value="@date.ToString("yyyy-MM-dd")" class="form-control" style="width: auto;" />
+        <button type="submit" class="btn btn-primary">View</button>
+    </form>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.Employee?.FullName</td>
+                        <td>@(a.CheckInTime?.ToString(@"hh\:mm") ?? "-")</td>
+                        <td>@(a.CheckOutTime?.ToString(@"hh\:mm") ?? "-")</td>
+                        <td>@a.CheckInMethod</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

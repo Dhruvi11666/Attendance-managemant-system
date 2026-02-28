@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_Layout";
+}
+<div class="text-center py-5">
+    <h1 class="display-4 mb-4">Attendance Management System</h1>
+    <p class="lead text-muted mb-4">Face Recognition & QR Scanner • Automated Payroll</p>
+    <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">Sign In</a>
+    <p class="mt-4 small text-muted">
+        Forgot password? In development no email is sent. After requesting a reset on the login page,
+        <a asp-controller="Home" asp-action="ResetLink">get your reset link here</a>.
+    </p>
+</div>

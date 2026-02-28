@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Reports";
+    var year = (int)ViewBag.Year;
+    var month = (int)ViewBag.Month;
+}
+<h2 class="mb-4">Reports</h2>
+<div class="card p-4">
+    <h5 class="mb-3">Download PDF Reports</h5>
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select" style="width:auto">
+                @for (var y = DateTime.Today.Year; y >= DateTime.Today.Year - 2; y--)
+                {
+                    <option value="@y" selected="@(y == year)">@y</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-select" style="width:auto">
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Apply</button>
+        </div>
+    </form>
+    <p>
+        <a asp-action="MonthlyAttendancePdf" asp-route-year="@year" asp-route-month="@month" class="btn btn-primary me-2" target="_blank">Download Monthly Attendance PDF</a>
+        <a asp-action="MonthlySalaryPdf" asp-route-year="@year" asp-route-month="@month" class="btn btn-outline-primary" target="_blank">Download Monthly Salary PDF</a>
+    </p>
+    <p class="text-muted small">Select year and month above, then click the button to download. Run Payroll first for the selected month to include salary data.</p>
+</div>

@@ -1,0 +1,32 @@
+@model AttendanceSystem.Controllers.LeaveCreateViewModel
+@{
+    ViewData["Title"] = "Apply for Leave";
+}
+<h2 class="mb-4">Apply for Leave</h2>
+<div class="card p-4" style="max-width: 500px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="StartDate" class="form-label">Start Date</label>
+            <input asp-for="StartDate" class="form-control" type="date" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="EndDate" class="form-label">End Date</label>
+            <input asp-for="EndDate" class="form-control" type="date" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="LeaveType" class="form-label">Leave Type</label>
+            <select asp-for="LeaveType" class="form-select">
+                <option value="Casual">Casual</option>
+                <option value="Sick">Sick</option>
+                <option value="Earned">Earned</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label">Reason</label>
+            <textarea asp-for="Reason" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+        <a asp-action="MyLeaves" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Mark Attendance";
+}
+<h2 class="mb-4">Mark Attendance</h2>
+<div class="card p-4">
+    <p class="mb-3"><strong>@ViewBag.EmployeeName</strong> — @DateTime.Today.ToString("dddd, dd MMM yyyy")</p>
+    @if (ViewBag.HasCheckIn != true)
+    {
+        <form asp-action="CheckIn" method="post" class="mb-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="method" value="Manual" />
+            <button type="submit" class="btn btn-primary btn-lg">Check In</button>
+        </form>
+        <p class="text-muted small">QR and Face options can be added here.</p>
+    }
+    else if (ViewBag.HasCheckOut != true)
+    {
+        <p class="text-success mb-2">You are checked in.</p>
+        <form asp-action="CheckOut" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary btn-lg">Check Out</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-success mb-0">You have completed today's attendance.</p>
+    }
+</div>
+<div class="mt-3">
+    <a asp-action="MyAttendance">View my attendance history</a>
+</div>

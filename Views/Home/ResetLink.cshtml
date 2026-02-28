@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Password reset link (development)";
+    var link = ViewBag.Link as string;
+    var message = ViewBag.Message as string ?? "";
+}
+<div class="card p-4 mt-4 mx-auto" style="max-width: 600px;">
+    <h2 class="mb-3">Password reset link</h2>
+    <p class="text-muted">In development, no email is sent. Use the link below to reset your password.</p>
+    <p>@message</p>
+    @if (!string.IsNullOrEmpty(link))
+    {
+        <a href="@link" class="btn btn-primary mb-2">Open reset password page</a>
+        <p class="small text-muted mb-0">Or copy this link:</p>
+        <p class="small bg-light p-2 rounded text-break">@link</p>
+    }
+    <hr />
+    <p class="small text-muted mb-0">
+        <strong>Demo accounts</strong> (if you prefer to log in without resetting):<br />
+        Admin: admin@attendance.com / Admin@123<br />
+        Employee: john@attendance.com or jane@attendance.com / Employee@1
+    </p>
+</div>

@@ -1,0 +1,67 @@
+@model IEnumerable<AttendanceSystem.Models.SalarySlip>
+@{
+    ViewData["Title"] = "Payroll";
+    var year = (int)ViewBag.Year;
+    var month = (int)ViewBag.Month;
+}
+<h2 class="mb-4">Payroll</h2>
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-auto">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select" style="width:auto">
+                @for (var y = DateTime.Today.Year; y >= DateTime.Today.Year - 2; y--)
+                {
+                    <option value="@y" selected="@(y == year)">@y</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-select" style="width:auto">
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">View</button>
+        </div>
+    </form>
+    <form asp-action="Generate" method="post" class="mt-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="year" value="@year" />
+        <input type="hidden" name="month" value="@month" />
+        <button type="submit" class="btn btn-primary">Generate / Update Payroll for this month</button>
+    </form>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Leave Ded.</th>
+                    <th>Overtime</th>
+                    <th>Final Salary</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.Employee?.FullName</td>
+                        <td>@s.PresentDays</td>
+                        <td>@s.AbsentDays</td>
+                        <td>@s.LeaveDeduction.ToString("N2")</td>
+                        <td>@s.OvertimeHours.ToString("N1") h</td>
+                        <td>@s.FinalSalary.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
