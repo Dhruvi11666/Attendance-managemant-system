@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AttendanceSystem.Models;
@@ -13,6 +14,7 @@ public static class DbSeeder
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         await db.Database.MigrateAsync();
+        await EnsureFaceDescriptorColumnAsync(db);
 
         if (await userManager.Users.AnyAsync())
             return;
@@ -93,6 +95,34 @@ public static class DbSeeder
             CheckOutMethod = "Manual"
         });
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>Ensure FaceDescriptorJson column exists on Employees (for face recognition). Handles DBs created before the migration.</summary>
+    private static async Task EnsureFaceDescriptorColumnAsync(ApplicationDbContext db)
+    {
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != ConnectionState.Open)
+            await conn.OpenAsync();
+        try
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Employees') WHERE name='FaceDescriptorJson'";
+            var count = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+            if (count == 0)
+            {
+                cmd.CommandText = "ALTER TABLE Employees ADD COLUMN FaceDescriptorJson TEXT";
+                await cmd.ExecuteNonQueryAsync();
+            }
+        }
+        catch
+        {
+            // Column may already exist; ignore
+        }
+        finally
+        {
+            if (conn.State == ConnectionState.Open)
+                await conn.CloseAsync();
+        }
     }
 
     /// <summary>Generate payroll for current month if not already generated (so employees see at least one slip).</summary>

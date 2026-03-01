@@ -31,7 +31,7 @@ public class AttendanceService : IAttendanceService
         return true;
     }
 
-    public async Task<bool> CheckOutAsync(int employeeId)
+    public async Task<bool> CheckOutAsync(int employeeId, string method = "Manual")
     {
         var today = DateTime.Today;
         var record = await _db.Attendances.FirstOrDefaultAsync(a => a.EmployeeId == employeeId && a.Date == today);
@@ -39,7 +39,7 @@ public class AttendanceService : IAttendanceService
             return false;
 
         record.CheckOutTime = DateTime.Now.TimeOfDay;
-        record.CheckOutMethod = "Manual";
+        record.CheckOutMethod = method ?? "Manual";
         await _db.SaveChangesAsync();
         return true;
     }

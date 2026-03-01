@@ -59,6 +59,8 @@
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" && ViewContext.RouteData.Values["action"]?.ToString() == "MyAttendance" ? "active" : "")" asp-controller="Attendance" asp-action="MyAttendance">My Attendance</a></li>
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Leave" && ViewContext.RouteData.Values["action"]?.ToString() == "MyLeaves" ? "active" : "")" asp-controller="Leave" asp-action="MyLeaves">My Leaves</a></li>
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Payroll" && ViewContext.RouteData.Values["action"]?.ToString() == "MySlips" ? "active" : "")" asp-controller="Payroll" asp-action="MySlips">My Salary Slips</a></li>
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Scan" && ViewContext.RouteData.Values["action"]?.ToString() == "MyQr" ? "active" : "")" asp-controller="Scan" asp-action="MyQr">My QR Code</a></li>
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Scan" && ViewContext.RouteData.Values["action"]?.ToString() == "RegisterFace" ? "active" : "")" asp-controller="Scan" asp-action="RegisterFace">Register my face</a></li>
                     }
                     <li class="nav-item mt-2 pt-2 border-top">
                         <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" class="px-2">

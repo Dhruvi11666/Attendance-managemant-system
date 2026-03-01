@@ -33,6 +33,10 @@ public class Employee
     [StringLength(100)]
     public string QrCode { get; set; } = string.Empty;
 
+    /// <summary>JSON array of 128 face descriptor values for face recognition (face-api.js).</summary>
+    [StringLength(8000)]
+    public string? FaceDescriptorJson { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

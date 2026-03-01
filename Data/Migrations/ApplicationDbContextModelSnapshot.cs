@@ -164,6 +164,10 @@ namespace AttendanceSystem.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FaceDescriptorJson")
+                        .HasMaxLength(8000)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("QrCode")
                         .IsRequired()
                         .HasMaxLength(100)

@@ -11,12 +11,14 @@ public class PayrollController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEnsureEmployeeService _ensureEmployee;
     private readonly ISalaryCalculationService _salaryService;
 
-    public PayrollController(ApplicationDbContext db, ICurrentUserService currentUser, ISalaryCalculationService salaryService)
+    public PayrollController(ApplicationDbContext db, ICurrentUserService currentUser, IEnsureEmployeeService ensureEmployee, ISalaryCalculationService salaryService)
     {
         _db = db;
         _currentUser = currentUser;
+        _ensureEmployee = ensureEmployee;
         _salaryService = salaryService;
     }
 
@@ -55,10 +57,10 @@ public class PayrollController : Controller
 
     public async Task<IActionResult> MySlips()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
         var list = await _db.SalarySlips
-            .Where(s => s.EmployeeId == _currentUser.EmployeeId)
+            .Where(s => s.EmployeeId == emp.Id)
             .OrderByDescending(s => s.Year)
             .ThenByDescending(s => s.Month)
             .Take(24)

@@ -11,28 +11,30 @@ public class AttendanceController : Controller
 {
     private readonly ICurrentUserService _currentUser;
     private readonly IAttendanceService _attendanceService;
+    private readonly IEnsureEmployeeService _ensureEmployee;
     private readonly ApplicationDbContext _db;
 
-    public AttendanceController(ICurrentUserService currentUser, IAttendanceService attendanceService, ApplicationDbContext db)
+    public AttendanceController(ICurrentUserService currentUser, IAttendanceService attendanceService, IEnsureEmployeeService ensureEmployee, ApplicationDbContext db)
     {
         _currentUser = currentUser;
         _attendanceService = attendanceService;
+        _ensureEmployee = ensureEmployee;
         _db = db;
     }
 
     public async Task<IActionResult> Index()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null)
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null)
         {
             TempData["Error"] = "No employee profile linked to your account.";
             return RedirectToAction("Index", "Home");
         }
-        var hasCheckIn = await _attendanceService.HasCheckedInTodayAsync(_currentUser.EmployeeId.Value);
-        var hasCheckOut = await _attendanceService.HasCheckedOutTodayAsync(_currentUser.EmployeeId.Value);
+        var hasCheckIn = await _attendanceService.HasCheckedInTodayAsync(emp.Id);
+        var hasCheckOut = await _attendanceService.HasCheckedOutTodayAsync(emp.Id);
         ViewBag.HasCheckIn = hasCheckIn;
         ViewBag.HasCheckOut = hasCheckOut;
-        ViewBag.EmployeeName = _currentUser.Employee?.FullName;
+        ViewBag.EmployeeName = emp.FullName;
         return View();
     }
 
@@ -40,9 +42,9 @@ public class AttendanceController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CheckIn(string method = "Manual")
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
-        var ok = await _attendanceService.CheckInAsync(_currentUser.EmployeeId.Value, method);
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
+        var ok = await _attendanceService.CheckInAsync(emp.Id, method);
         if (ok)
             TempData["Message"] = "Check-in recorded successfully.";
         else
@@ -54,9 +56,9 @@ public class AttendanceController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CheckOut()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
-        var ok = await _attendanceService.CheckOutAsync(_currentUser.EmployeeId.Value);
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
+        var ok = await _attendanceService.CheckOutAsync(emp.Id);
         if (ok)
             TempData["Message"] = "Check-out recorded successfully.";
         else
@@ -66,10 +68,10 @@ public class AttendanceController : Controller
 
     public async Task<IActionResult> MyAttendance()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
         var list = await _db.Attendances
-            .Where(a => a.EmployeeId == _currentUser.EmployeeId)
+            .Where(a => a.EmployeeId == emp.Id)
             .OrderByDescending(a => a.Date)
             .Take(60)
             .ToListAsync();

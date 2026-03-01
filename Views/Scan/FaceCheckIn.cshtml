@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Face Check-in - Attendance";
+    Layout = "_Layout";
+}
+<style>
+    #videoContainer { position: relative; max-width: 500px; margin: 0 auto; }
+    #video { width: 100%; border-radius: 8px; }
+    #result { font-size: 1.1rem; margin-top: 1rem; min-height: 2rem; }
+    .face-page { text-align: center; padding: 1.5rem; }
+</style>
+<div class="face-page">
+    <h2 class="mb-3">Face Recognition Check-in</h2>
+    <p class="text-muted">Look at the camera. No login or email required.</p>
+    <p class="small text-muted">If your face is not recognized, <a asp-controller="Scan" asp-action="Qr">use the QR Scanner</a> instead.</p>
+    <div id="videoContainer">
+        <video id="video" autoplay playsinline muted></video>
+    </div>
+    <div id="result" class="alert alert-info mt-3" role="status" aria-live="polite">Loading camera and face recognition...</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+(function () {
+    const video = document.getElementById('video');
+    const resultEl = document.getElementById('result');
+    const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights/';
+
+    function setResult(msg, isSuccess) {
+        resultEl.textContent = msg;
+        resultEl.className = 'alert alert-' + (isSuccess ? 'success' : 'danger') + ' mt-3';
+    }
+
+    let processing = false;
+
+    async function init() {
+        try {
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+            ]);
+        } catch (e) {
+            setResult('Failed to load face recognition models: ' + (e.message || e), false);
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+            video.srcObject = stream;
+            await video.play();
+        } catch (e) {
+            setResult('Camera error: ' + (e.message || 'Please allow camera access.'), false);
+            return;
+        }
+
+        resultEl.textContent = 'Look at the camera. Detecting face...';
+        resultEl.className = 'alert alert-info mt-3';
+
+        setInterval(async function () {
+            if (processing || video.readyState < 2) return;
+            processing = true;
+            try {
+                const detections = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                    .withFaceLandmarks()
+                    .withFaceDescriptor();
+                if (detections && detections.descriptor) {
+                    const descriptor = Array.from(detections.descriptor);
+                    const res = await fetch('/Scan/FaceCheckIn', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ descriptor: descriptor })
+                    });
+                    const data = await res.json();
+                    setResult(data.message || (data.success ? 'Done.' : 'No match.'), data.success);
+                    if (data.success) setTimeout(function () { setResult('Look at the camera for next check-in.', true); }, 3000);
+                }
+            } catch (e) {
+                if (!resultEl.textContent.includes('Error')) setResult('Error: ' + (e.message || 'Try again.'), false);
+            }
+            processing = false;
+        }, 2000);
+    }
+
+    init();
+})();
+</script>

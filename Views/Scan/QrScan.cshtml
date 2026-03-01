@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Scan QR - Attendance";
+    Layout = "_Layout";
+}
+<style>
+    #reader { width: 100%; max-width: 400px; margin: 0 auto; }
+    #result { font-size: 1.2rem; margin-top: 1rem; min-height: 2rem; }
+    .scan-page { text-align: center; padding: 1.5rem; }
+</style>
+<div class="scan-page">
+    <h2 class="mb-3">Scan QR Code</h2>
+    <p class="text-muted">Point your camera at your employee QR code. No login required.</p>
+    <p class="small text-muted mb-2">Tip: On laptop, hold your phone so the QR fills the scan box. Keep it steady and well-lit.</p>
+    <div id="reader"></div>
+    <div id="result" class="alert alert-info" role="status" aria-live="polite"></div>
+    <div id="cameraHelp" class="alert alert-warning mt-3" style="display: none; text-align: left; max-width: 500px; margin: 1rem auto;">
+        <strong>Camera not allowed? Do this:</strong>
+        <ol class="mb-2 mt-2">
+            <li><strong>Close Google Meet</strong> (or Zoom, Teams) or stop screen share — they use the camera and block this page.</li>
+            <li>In Chrome address bar, click the <strong>camera icon</strong> (or lock icon) and set camera to <strong>Allow</strong> for this site.</li>
+            <li>Or go to <strong>Chrome → Settings → Privacy and security → Site Settings → Camera</strong> and allow <code>localhost</code>.</li>
+            <li>Then click the button below to try again.</li>
+        </ol>
+        <button type="button" id="btnRetryCamera" class="btn btn-primary">Request camera again</button>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+    const resultEl = document.getElementById('result');
+    const helpEl = document.getElementById('cameraHelp');
+    const btnRetry = document.getElementById('btnRetryCamera');
+    function setResult(msg, isSuccess) {
+        resultEl.textContent = msg;
+        resultEl.className = 'alert alert-' + (isSuccess ? 'success' : 'danger') + ' mt-3';
+        resultEl.style.display = 'block';
+    }
+
+    const scanner = new Html5Qrcode("reader");
+    const scanConfig = {
+        fps: 15,
+        qrbox: function(w, h) { var s = Math.floor(Math.min(w, h) * 0.7); return { width: s, height: s }; },
+        aspectRatio: 1.0
+    };
+
+    function startCamera() {
+        resultEl.textContent = 'Requesting camera...';
+        resultEl.className = 'alert alert-info mt-3';
+        helpEl.style.display = 'none';
+        var cameraConfig = { facingMode: "user" };
+        scanner.start(
+            cameraConfig,
+            scanConfig,
+            function (decodedText) {
+                scanner.pause();
+                setResult('Recording attendance...', true);
+                var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                fetch('/Scan/QrCheckIn', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                    body: JSON.stringify({ qrCode: decodedText })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    setResult(data.message || (data.success ? 'Done.' : 'Error.'), data.success);
+                    setTimeout(function () { scanner.resume(); }, 2000);
+                })
+                .catch(function () {
+                    setResult('Network error. Try again.', false);
+                    scanner.resume();
+                });
+            },
+            function () { }
+        ).then(function () {
+            setResult('Camera on. Point at QR code.', true);
+        }).catch(function (err) {
+            setResult('Camera error: ' + (err.message || 'Please allow camera access.'), false);
+            helpEl.style.display = 'block';
+        });
+    }
+
+    if (btnRetry) btnRetry.addEventListener('click', function () { startCamera(); });
+    startCamera();
+})();
+</script>
+@Html.AntiForgeryToken()

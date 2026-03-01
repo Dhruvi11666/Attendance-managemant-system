@@ -6,12 +6,28 @@
     <p class="mb-3"><strong>@ViewBag.EmployeeName</strong> — @DateTime.Today.ToString("dddd, dd MMM yyyy")</p>
     @if (ViewBag.HasCheckIn != true)
     {
-        <form asp-action="CheckIn" method="post" class="mb-2">
+        <div class="mb-3">
+            <p class="fw-semibold text-primary mb-2">Step 1: Use Face Recognition first (recommended)</p>
+            <p class="text-muted small mb-2">At the kiosk or on your device: use Face Check-in. If you have not registered your face yet, do it once from the sidebar.</p>
+            <a asp-controller="Scan" asp-action="Face" class="btn btn-primary btn-lg" target="_blank">Face Check-in</a>
+            <span class="mx-2 text-muted">or</span>
+            <a asp-controller="Scan" asp-action="RegisterFace" class="btn btn-outline-secondary">Register my face</a>
+        </div>
+        <hr class="my-3" />
+        <div class="mb-3">
+            <p class="fw-semibold text-secondary mb-2">Step 2: If Face fails, use QR Scanner</p>
+            <p class="text-muted small mb-2">Show your personal QR at the scanner, or open the scanner and scan your QR from another device.</p>
+            <a asp-controller="Scan" asp-action="Qr" class="btn btn-outline-primary btn-lg" target="_blank">Open QR Scanner</a>
+            <span class="mx-2">|</span>
+            <a asp-controller="Scan" asp-action="MyQr" class="btn btn-outline-secondary">My QR Code</a>
+        </div>
+        <hr class="my-3" />
+        <p class="text-muted small mb-2">Step 3: Manual check-in (only if Face and QR are not available)</p>
+        <form asp-action="CheckIn" method="post" class="d-inline">
             @Html.AntiForgeryToken()
             <input type="hidden" name="method" value="Manual" />
-            <button type="submit" class="btn btn-primary btn-lg">Check In</button>
+            <button type="submit" class="btn btn-secondary">Check In (Manual)</button>
         </form>
-        <p class="text-muted small">QR and Face options can be added here.</p>
     }
     else if (ViewBag.HasCheckOut != true)
     {
@@ -28,4 +44,8 @@
 </div>
 <div class="mt-3">
     <a asp-action="MyAttendance">View my attendance history</a>
+    <span class="mx-2">|</span>
+    <a asp-controller="Scan" asp-action="MyQr">My QR Code</a>
+    <span class="mx-2">|</span>
+    <a asp-controller="Scan" asp-action="RegisterFace">Register my face</a>
 </div>

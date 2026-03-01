@@ -12,11 +12,13 @@ public class LeaveController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEnsureEmployeeService _ensureEmployee;
 
-    public LeaveController(ApplicationDbContext db, ICurrentUserService currentUser)
+    public LeaveController(ApplicationDbContext db, ICurrentUserService currentUser, IEnsureEmployeeService ensureEmployee)
     {
         _db = db;
         _currentUser = currentUser;
+        _ensureEmployee = ensureEmployee;
     }
 
     private async Task<bool> EnsureAdminAsync()
@@ -37,10 +39,10 @@ public class LeaveController : Controller
 
     public async Task<IActionResult> MyLeaves()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
         var list = await _db.LeaveRequests
-            .Where(l => l.EmployeeId == _currentUser.EmployeeId)
+            .Where(l => l.EmployeeId == emp.Id)
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync();
         return View(list);
@@ -48,8 +50,8 @@ public class LeaveController : Controller
 
     public async Task<IActionResult> Create()
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
         return View(new LeaveCreateViewModel());
     }
 
@@ -57,15 +59,15 @@ public class LeaveController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(LeaveCreateViewModel model)
     {
-        await _currentUser.EnsureLoadedAsync();
-        if (_currentUser.EmployeeId == null) return Forbid();
+        var emp = await _ensureEmployee.EnsureEmployeeForCurrentUserAsync();
+        if (emp == null) return Forbid();
         if (model.EndDate < model.StartDate)
             ModelState.AddModelError("", "End date must be on or after start date.");
         if (ModelState.IsValid)
         {
             _db.LeaveRequests.Add(new LeaveRequest
             {
-                EmployeeId = _currentUser.EmployeeId.Value,
+                EmployeeId = emp.Id,
                 StartDate = model.StartDate,
                 EndDate = model.EndDate,
                 LeaveType = model.LeaveType ?? "Casual",

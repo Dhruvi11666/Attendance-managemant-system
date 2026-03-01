@@ -27,6 +27,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AttendanceSystem.Services.ICurrentUserService, AttendanceSystem.Services.CurrentUserService>();
 builder.Services.AddScoped<AttendanceSystem.Services.ISalaryCalculationService, AttendanceSystem.Services.SalaryCalculationService>();
 builder.Services.AddScoped<AttendanceSystem.Services.IAttendanceService, AttendanceSystem.Services.AttendanceService>();
+builder.Services.AddScoped<AttendanceSystem.Services.IEnsureEmployeeService, AttendanceSystem.Services.EnsureEmployeeService>();
 builder.Services.AddScoped<AttendanceSystem.Services.IReportPdfService, AttendanceSystem.Services.ReportPdfService>();
 // In development, no real email is sent; password reset link is shown at /Home/ResetLink instead
 if (builder.Environment.IsDevelopment())

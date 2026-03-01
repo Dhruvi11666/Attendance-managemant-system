@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "My QR Code";
+    var fullName = ViewBag.FullName as string ?? "";
+}
+<h2 class="mb-4">My QR Code</h2>
+<p class="text-muted">Show this QR code at the kiosk to mark attendance. No need to enter email or login.</p>
+<div class="card p-4 text-center" style="max-width: 320px;">
+    <img src="@Url.Action("QrImage", "Scan", new { size = 200 })" alt="Your attendance QR code" class="img-fluid mb-3" />
+    <p class="fw-bold mb-1">@fullName</p>
+    <p class="small text-muted mb-0">Scan at: <a asp-controller="Scan" asp-action="Qr" target="_blank">Attendance QR Scan</a></p>
+</div>

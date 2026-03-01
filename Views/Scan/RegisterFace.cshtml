@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "Register my face";
+    Layout = "_Layout";
+}
+<style>
+    #videoContainer { position: relative; max-width: 400px; margin: 0 auto; }
+    #video { width: 100%; border-radius: 8px; }
+    #regResult { margin-top: 1rem; min-height: 2rem; }
+</style>
+<h2 class="mb-4">Register my face</h2>
+<p class="text-muted">Capture your face once. After this, you can use Face Check-in at the kiosk without email or login.</p>
+<div id="videoContainer">
+    <video id="video" autoplay playsinline muted></video>
+</div>
+<button type="button" id="btnCapture" class="btn btn-primary mt-3">Capture & register face</button>
+<div id="regResult" class="alert mt-3" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+(function () {
+    const video = document.getElementById('video');
+    const btn = document.getElementById('btnCapture');
+    const resultEl = document.getElementById('regResult');
+    const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights/';
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    async function loadModels() {
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+    }
+
+    async function initCamera() {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        video.srcObject = stream;
+        await video.play();
+    }
+
+    btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        resultEl.textContent = 'Detecting face...';
+        resultEl.className = 'alert alert-info mt-3';
+        try {
+            const detections = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                .withFaceLandmarks()
+                .withFaceDescriptor();
+            if (!detections || !detections.descriptor) {
+                resultEl.textContent = 'No face detected. Look at the camera and try again.';
+                resultEl.className = 'alert alert-warning mt-3';
+                btn.disabled = false;
+                return;
+            }
+            const descriptor = Array.from(detections.descriptor);
+            const res = await fetch('/Scan/SaveFace', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                body: JSON.stringify({ descriptor: descriptor })
+            });
+            const data = await res.json();
+            resultEl.textContent = data.message || (data.success ? 'Face registered!' : 'Failed.');
+            resultEl.className = 'alert alert-' + (data.success ? 'success' : 'danger') + ' mt-3';
+        } catch (e) {
+            resultEl.textContent = 'Error: ' + (e.message || 'Try again.');
+            resultEl.className = 'alert alert-danger mt-3';
+        }
+        btn.disabled = false;
+    });
+
+    (async function () {
+        resultEl.textContent = 'Loading...';
+        try {
+            await loadModels();
+            await initCamera();
+            resultEl.textContent = 'Camera ready. Click the button to register your face.';
+            resultEl.className = 'alert alert-info mt-3';
+        } catch (e) {
+            resultEl.textContent = 'Error: ' + (e.message || 'Could not load camera or models.');
+            resultEl.className = 'alert alert-danger mt-3';
+        }
+    })();
+})();
+</script>
+@Html.AntiForgeryToken()
